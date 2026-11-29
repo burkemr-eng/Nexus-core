@@ -1,0 +1,9 @@
+# Template for the PRIVATE entity mapping. Copy to entity_map.local.yaml
+# (git-ignored) and fill in real legal names. Never commit the .local file.
+# Keys must match nexus.core.v1.EntityNamespace values exactly.
+ENTITY_NAMESPACE_COMMERCIAL_1: "<commercial entity 1 legal name>"
+ENTITY_NAMESPACE_COMMERCIAL_2: "<commercial entity 2 legal name>"
+ENTITY_NAMESPACE_COMMERCIAL_3: "<commercial entity 3 legal name>"
+ENTITY_NAMESPACE_COMMERCIAL_4: "<commercial entity 4 legal name>"
+ENTITY_NAMESPACE_NONPROFIT_1: "<nonprofit 1 legal name>"
+ENTITY_NAMESPACE_NONPROFIT_2: "<nonprofit 2 legal name>"

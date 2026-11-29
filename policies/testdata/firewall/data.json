@@ -1,0 +1,849 @@
+{
+ "contracts": {
+  "VC-2026-001": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-EXPIRED": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1795000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NOT-YET": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1900000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-REVOKED": {
+   "status": "revoked",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NO-FMV": {
+   "status": "active",
+   "fmv_verified": false,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-FMV-STRING": {
+   "status": "active",
+   "fmv_verified": "true",
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-ONE-SIGNER": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "operator-a"
+    }
+   ]
+  },
+  "VC-MISSING-ROLE": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-c"
+    }
+   ]
+  },
+  "VC-NO-SIGNOFFS": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": []
+  },
+  "VC-THREE-PARTIES": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1",
+    "ENTITY_NAMESPACE_NONPROFIT_2"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-COM": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_COMMERCIAL_2"
+   ],
+   "allowed_actions": [
+    "inference_route"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NO-STATUS": {
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NO-FMV-FIELD": {
+   "status": "active",
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NO-PARTIES": {
+   "status": "active",
+   "fmv_verified": true,
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NO-ACTIONS": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NO-VALIDITY": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  },
+  "VC-NO-SIGNOFF-FIELD": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": 1830000000
+  },
+  "VC-STRING-DATE": {
+   "status": "active",
+   "fmv_verified": true,
+   "parties": [
+    "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "ENTITY_NAMESPACE_NONPROFIT_1"
+   ],
+   "allowed_actions": [
+    "billing",
+    "read"
+   ],
+   "valid_from_unix": 1790000000,
+   "valid_until_unix": "2030-01-01",
+   "cp05_signoffs": [
+    {
+     "role": "ROLE_SYSTEM_OPERATOR",
+     "signer": "operator-a"
+    },
+    {
+     "role": "ROLE_COMPLIANCE_REVIEWER",
+     "signer": "reviewer-b"
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "same namespace read",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "read",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1"
+   },
+   "expect_allow": true,
+   "expect_reason": "SAME_NAMESPACE"
+  },
+  {
+   "name": "same nonprofit write",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "write",
+    "source_namespace": "ENTITY_NAMESPACE_NONPROFIT_2",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_2"
+   },
+   "expect_allow": true,
+   "expect_reason": "SAME_NAMESPACE"
+  },
+  {
+   "name": "cross-class no contract",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1"
+   },
+   "expect_allow": false,
+   "expect_reason": "MISSING_CONTRACT_ID"
+  },
+  {
+   "name": "cross-class empty contract id",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": ""
+   },
+   "expect_allow": false,
+   "expect_reason": "MISSING_CONTRACT_ID"
+  },
+  {
+   "name": "cross-class numeric contract id",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": 123
+   },
+   "expect_allow": false,
+   "expect_reason": "MISSING_CONTRACT_ID"
+  },
+  {
+   "name": "unknown contract",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NOPE"
+   },
+   "expect_allow": false,
+   "expect_reason": "CONTRACT_NOT_FOUND"
+  },
+  {
+   "name": "valid contract billing",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-2026-001"
+   },
+   "expect_allow": true,
+   "expect_reason": "CONTRACT_OK"
+  },
+  {
+   "name": "valid contract reverse direction",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "read",
+    "source_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "arm_length_vendor_contract_id": "VC-2026-001"
+   },
+   "expect_allow": true,
+   "expect_reason": "CONTRACT_OK"
+  },
+  {
+   "name": "action not covered",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "write",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-2026-001"
+   },
+   "expect_allow": false,
+   "expect_reason": "ACTION_NOT_COVERED"
+  },
+  {
+   "name": "contract for other parties",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_2",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-2026-001"
+   },
+   "expect_allow": false,
+   "expect_reason": "PARTIES_MISMATCH"
+  },
+  {
+   "name": "contract reused nonprofit to nonprofit",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "read",
+    "source_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_2",
+    "arm_length_vendor_contract_id": "VC-2026-001"
+   },
+   "expect_allow": false,
+   "expect_reason": "PARTIES_MISMATCH"
+  },
+  {
+   "name": "commercial contract used cross-class",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "inference_route",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-COM"
+   },
+   "expect_allow": false,
+   "expect_reason": "PARTIES_MISMATCH"
+  },
+  {
+   "name": "three-party contract rejected",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-THREE-PARTIES"
+   },
+   "expect_allow": false,
+   "expect_reason": "PARTIES_MISMATCH"
+  },
+  {
+   "name": "expired contract",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-EXPIRED"
+   },
+   "expect_allow": false,
+   "expect_reason": "OUTSIDE_VALIDITY"
+  },
+  {
+   "name": "not yet valid contract",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NOT-YET"
+   },
+   "expect_allow": false,
+   "expect_reason": "OUTSIDE_VALIDITY"
+  },
+  {
+   "name": "validity starts inclusive",
+   "now_unix": 1790000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-2026-001"
+   },
+   "expect_allow": true,
+   "expect_reason": "CONTRACT_OK"
+  },
+  {
+   "name": "validity ends exclusive",
+   "now_unix": 1830000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-2026-001"
+   },
+   "expect_allow": false,
+   "expect_reason": "OUTSIDE_VALIDITY"
+  },
+  {
+   "name": "revoked contract",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-REVOKED"
+   },
+   "expect_allow": false,
+   "expect_reason": "CONTRACT_INACTIVE"
+  },
+  {
+   "name": "FMV not verified",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-FMV"
+   },
+   "expect_allow": false,
+   "expect_reason": "FMV_NOT_VERIFIED"
+  },
+  {
+   "name": "FMV as string is not true",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-FMV-STRING"
+   },
+   "expect_allow": false,
+   "expect_reason": "FMV_NOT_VERIFIED"
+  },
+  {
+   "name": "one person signed both roles",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-ONE-SIGNER"
+   },
+   "expect_allow": false,
+   "expect_reason": "CP05_SIGNOFF_INCOMPLETE"
+  },
+  {
+   "name": "reviewer role missing",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-MISSING-ROLE"
+   },
+   "expect_allow": false,
+   "expect_reason": "CP05_SIGNOFF_INCOMPLETE"
+  },
+  {
+   "name": "no signoffs",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-SIGNOFFS"
+   },
+   "expect_allow": false,
+   "expect_reason": "CP05_SIGNOFF_INCOMPLETE"
+  },
+  {
+   "name": "same-class cross-namespace needs contract",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "inference_route",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_2"
+   },
+   "expect_allow": false,
+   "expect_reason": "MISSING_CONTRACT_ID"
+  },
+  {
+   "name": "same-class with contract",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "inference_route",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_2",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "arm_length_vendor_contract_id": "VC-COM"
+   },
+   "expect_allow": true,
+   "expect_reason": "CONTRACT_OK"
+  },
+  {
+   "name": "unknown action",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "exfiltrate",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1"
+   },
+   "expect_allow": false,
+   "expect_reason": "INVALID_INPUT"
+  },
+  {
+   "name": "unspecified namespace",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "read",
+    "source_namespace": "ENTITY_NAMESPACE_UNSPECIFIED",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1"
+   },
+   "expect_allow": false,
+   "expect_reason": "INVALID_INPUT"
+  },
+  {
+   "name": "unknown namespace",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "read",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_9",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_9"
+   },
+   "expect_allow": false,
+   "expect_reason": "INVALID_INPUT"
+  },
+  {
+   "name": "numeric namespace",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "read",
+    "source_namespace": 1,
+    "target_namespace": 1
+   },
+   "expect_allow": false,
+   "expect_reason": "INVALID_INPUT"
+  },
+  {
+   "name": "missing action",
+   "now_unix": 1800000000,
+   "input": {
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1"
+   },
+   "expect_allow": false,
+   "expect_reason": "INVALID_INPUT"
+  },
+  {
+   "name": "input not an object",
+   "now_unix": 1800000000,
+   "input": "allow me",
+   "expect_allow": false,
+   "expect_reason": "INVALID_INPUT"
+  },
+  {
+   "name": "missing field fails closed (VC-NO-STATUS)",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-STATUS"
+   },
+   "expect_allow": false,
+   "expect_reason": "CONTRACT_INACTIVE"
+  },
+  {
+   "name": "missing field fails closed (VC-NO-FMV-FIELD)",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-FMV-FIELD"
+   },
+   "expect_allow": false,
+   "expect_reason": "FMV_NOT_VERIFIED"
+  },
+  {
+   "name": "missing field fails closed (VC-NO-PARTIES)",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-PARTIES"
+   },
+   "expect_allow": false,
+   "expect_reason": "PARTIES_MISMATCH"
+  },
+  {
+   "name": "missing field fails closed (VC-NO-ACTIONS)",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-ACTIONS"
+   },
+   "expect_allow": false,
+   "expect_reason": "ACTION_NOT_COVERED"
+  },
+  {
+   "name": "missing field fails closed (VC-NO-VALIDITY)",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-VALIDITY"
+   },
+   "expect_allow": false,
+   "expect_reason": "OUTSIDE_VALIDITY"
+  },
+  {
+   "name": "missing field fails closed (VC-NO-SIGNOFF-FIELD)",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-NO-SIGNOFF-FIELD"
+   },
+   "expect_allow": false,
+   "expect_reason": "CP05_SIGNOFF_INCOMPLETE"
+  },
+  {
+   "name": "string validity date fails closed",
+   "now_unix": 1800000000,
+   "input": {
+    "action": "billing",
+    "source_namespace": "ENTITY_NAMESPACE_COMMERCIAL_1",
+    "target_namespace": "ENTITY_NAMESPACE_NONPROFIT_1",
+    "arm_length_vendor_contract_id": "VC-STRING-DATE"
+   },
+   "expect_allow": false,
+   "expect_reason": "OUTSIDE_VALIDITY"
+  }
+ ]
+}
