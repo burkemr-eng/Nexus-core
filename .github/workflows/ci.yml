@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  proto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: buf lint
+        run: buf lint
+      - name: buf breaking (skipped until main has a v1 baseline)
+        if: github.event_name == 'pull_request' && hashFiles('buf.yaml') != ''
+        run: buf breaking --against ".git#branch=origin/main"
+      - name: Custom Proto Compatibility Baseline Check
+        if: github.event_name == 'pull_request'
+        run: |
+          buf build -o /tmp/head.binpb
+          git show origin/main:buf.yaml >/dev/null 2>&1 || exit 0
+          git archive origin/main | tar -x -C /tmp
+          (cd /tmp && buf build -o /tmp/base.binpb)
+          PYTHONPATH=python python3 -m nexus_tools.proto_compat /tmp/base.binpb /tmp/head.binpb
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: pytest
+        env:
+          PYTHONPATH: .
+        working-directory: python
+        run: python -m pytest tests -q
+      - name: bandit (medium+ severity)
+        run: bandit -r python -ll -x python/tests
+
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - name: opa test
+        run: opa test policies -v
+
+  entity-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for commercial entity names
+        env:
+          ENTITY_PATTERN: ${{ secrets.ENTITY_PATTERN }}
+        run: |
+          if [ -z "$ENTITY_PATTERN" ]; then
+            echo "ENTITY_PATTERN secret not set"; exit 1
+          fi
+          if grep -rniE "$ENTITY_PATTERN" --exclude-dir=.git . ; then
+            echo "Commercial entity name found. Blocked by CP-21/CP-23."; exit 1
+          fi
+          echo "Clean: no commercial entity names."
