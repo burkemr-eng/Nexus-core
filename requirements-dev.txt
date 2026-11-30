@@ -1,0 +1,5 @@
+pytest
+protobuf
+grpcio-tools
+cryptography
+bandit
