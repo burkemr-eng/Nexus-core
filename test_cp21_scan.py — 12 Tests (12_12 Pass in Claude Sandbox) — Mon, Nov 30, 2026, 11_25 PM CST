@@ -1,0 +1,56 @@
+# python/tests/test_cp21_scan.py — Apache-2.0. Written by Claude, Mon, Nov 30, 2026, 11:25 PM CST.
+# Target: tools/cp21_scan.py v2.1. Result: 12/12 pass in Claude's sandbox. The scanner there was
+# re-typed from the Drive copy, and a minimal runner stood in for pytest (no network for pip).
+# Must be re-run with real pytest in CI against the committed scanner before the count is final.
+# Uses a synthetic placeholder term only, never a real commercial identifier.
+import subprocess, sys
+from pathlib import Path
+import pytest
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import cp21_scan as s
+SCANNER = str(ROOT / "tools" / "cp21_scan.py")
+TERM = "Acme Widgets"   # synthetic placeholder, never a real identifier
+
+def run(args, env_terms, tmp_path):
+    env = {"PATH": "/usr/bin:/bin"}
+    if env_terms is not None: env["CP21_TERMS"] = env_terms
+    return subprocess.run([sys.executable, SCANNER, *args, "--terms-file", str(tmp_path/"none.txt")],
+                          capture_output=True, text=True, env=env, cwd=tmp_path)
+
+def pats(*terms): return [(t, s.to_pattern(t)) for t in terms]
+
+def test_01_clean_dir_exits_0(tmp_path):
+    (tmp_path/"a.py").write_text("x = 1\n"); assert run([str(tmp_path)], TERM, tmp_path).returncode == 0
+def test_02_violation_exits_1(tmp_path):
+    (tmp_path/"a.py").write_text("# Acme Widgets\n"); assert run([str(tmp_path)], TERM, tmp_path).returncode == 1
+def test_03_missing_terms_fails_closed(tmp_path):
+    assert run([str(tmp_path)], None, tmp_path).returncode == 2
+def test_04_empty_terms_fails_closed(tmp_path):
+    assert run([str(tmp_path)], "  \n#comment\n", tmp_path).returncode == 2
+def test_05_no_term_echo_in_output(tmp_path):
+    (tmp_path/"a.md").write_text("Acme Widgets inc\n"); r = run([str(tmp_path)], TERM, tmp_path)
+    assert "acme" not in (r.stdout + r.stderr).lower() and "a.md:1" in r.stderr
+def test_06_case_and_separator_variants(tmp_path):
+    p = pats(TERM)
+    for i, v in enumerate(["ACME-WIDGETS", "acme_widgets", "Acme.Widgets", "AcmeWidgets"]):
+        f = tmp_path/f"v{i}.txt"; f.write_text(v + "\n"); assert s.scan([str(f)], p), v
+def test_07_word_boundary_no_false_positive(tmp_path):
+    f = tmp_path/"b.txt"; f.write_text("xacme widgetsy\n"); assert not s.scan([str(f)], pats(TERM))
+def test_08_skip_dirs_ignored(tmp_path):
+    for d in [".git", "vault", "node_modules", ".venv"]:
+        (tmp_path/d).mkdir(); (tmp_path/d/"x.txt").write_text("Acme Widgets\n")
+    assert not s.scan([str(tmp_path)], pats(TERM))
+def test_09_binary_and_unknown_ext_skipped(tmp_path):
+    (tmp_path/"img.png").write_bytes(b"Acme Widgets"); (tmp_path/"bad.txt").write_bytes(b"\xff\xfe\x00")
+    assert not s.scan([str(tmp_path)], pats(TERM))
+def test_10_single_file_readme_regression(tmp_path):
+    """v2.0 bug: explicit file path yielded zero candidates (fail-open). v2.1 must catch it."""
+    r = tmp_path/"README.md"; r.write_text("intro\nAcme Widgets\n")
+    hits = s.scan([str(r)], pats(TERM)); assert hits and hits[0][1] == 2
+    assert run([str(r)], TERM, tmp_path).returncode == 1
+def test_11_reports_correct_line_numbers(tmp_path):
+    f = tmp_path/"c.go"; f.write_text("a\nAcme Widgets\nb\nacme widgets\n")
+    assert [h[1] for h in s.scan([str(f)], pats(TERM))] == [2, 4]
+def test_12_nonexistent_path_skipped(tmp_path):
+    assert s.scan([str(tmp_path/"nope")], pats(TERM)) == []

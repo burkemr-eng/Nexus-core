@@ -1,0 +1,128 @@
+# python/tests/test_cp05_gate.py — Apache-2.0. Written by Claude, Mon, Nov 30, 2026, 11:35 PM CST.
+# Target: python/nexus_governance/cp05_gate.py (Task 7). 25 tests. Synthetic keys and handles only.
+# Result: 25/25 pass in Claude's sandbox (cryptography 50.0.2), against a re-typed copy of the Outbound
+# cp05_gate.py, using a minimal runner in place of pytest. Must be re-run with real pytest in CI.
+import asyncio, base64, json, os, sys
+from pathlib import Path
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "python"))
+from nexus_governance.cp05_gate import (CP05Gate, P256CredentialVerifier, NonceStore, AuditLog,
+    action_digest, MAX_BODY, REQUIRED_ROLE)
+
+NOW = 1_800_000_000
+class Clock:
+    def __init__(self, t=NOW): self.t = t
+    def __call__(self): return self.t
+
+def b64u(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+class Env:
+    def __init__(self, tmp, roles=(REQUIRED_ROLE,)):
+        self.key = ec.generate_private_key(ec.SECP256R1())
+        self.v = P256CredentialVerifier(); self.v.register("op-1", self.key.public_key(), roles)
+        self.clock = Clock(); self.log = Path(tmp) / "audit.jsonl"
+        self.received = []
+        async def app(scope, receive, send):
+            msg = await receive(); self.received.append(msg.get("body", b""))
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b"ok"})
+        self.gate = CP05Gate(app, self.v, AuditLog(str(self.log)), clock=self.clock)
+    def sign(self, method, path_qs, body, nonce, ts, key=None):
+        d = action_digest(method, path_qs, body, nonce, ts)
+        return b64u((key or self.key).sign(d, ec.ECDSA(hashes.SHA256())))
+    def call(self, method="POST", path="/x", qs=b"", body=b'{"a":1}', headers=None, chunks=None, sign=True,
+             nonce="n" * 20, ts=None, user="op-1", sig=None):
+        ts = str(NOW) if ts is None else ts
+        path_qs = path + ("?" + qs.decode() if qs else "")
+        hdr = {"x-cp05-user-handle": user, "x-cp05-nonce": nonce, "x-cp05-timestamp": ts}
+        if sign: hdr["x-cp05-fido2-signature"] = sig if sig is not None else self.sign(method, path_qs, body, nonce, ts)
+        if headers is not None: hdr = headers
+        scope = {"type": "http", "method": method, "path": path, "query_string": qs,
+                 "headers": [(k.encode(), v.encode()) for k, v in hdr.items()]}
+        msgs = chunks if chunks is not None else [{"type": "http.request", "body": body, "more_body": False}]
+        it = iter(msgs); out = []
+        async def receive():
+            return next(it, {"type": "http.disconnect"})
+        async def send(m): out.append(m)
+        asyncio.run(self.gate(scope, receive, send))
+        status = out[0]["status"] if out else None
+        payload = out[1]["body"] if len(out) > 1 else b""
+        return status, payload
+    def reason(self, r): return json.loads(r[1])["reason"]
+    def audit(self): return [json.loads(l) for l in self.log.read_text().splitlines()]
+
+def test_01_valid_signed_post_allowed(tmp_path):
+    e = Env(tmp_path); assert e.call()[0] == 200
+def test_02_get_bypasses_gate(tmp_path):
+    e = Env(tmp_path); assert e.call(method="GET", sign=False, headers={})[0] == 200
+def test_03_put_patch_delete_require_signoff(tmp_path):
+    e = Env(tmp_path)
+    for m in ("PUT", "PATCH", "DELETE"):
+        assert e.call(method=m, headers={})[0] == 403
+def test_04_missing_headers_denied(tmp_path):
+    e = Env(tmp_path); r = e.call(headers={}); assert r[0] == 403 and e.reason(r) == "MISSING_HEADERS"
+def test_05_missing_signature_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(sign=False)) == "MISSING_HEADERS"
+def test_06_short_nonce_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(nonce="short")) == "BAD_NONCE"
+def test_07_long_nonce_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(nonce="n" * 129)) == "BAD_NONCE"
+def test_08_non_integer_timestamp_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(ts="abc")) == "BAD_TIMESTAMP"
+def test_09_stale_timestamp_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(ts=str(NOW - 61))) == "STALE_TIMESTAMP"
+def test_10_future_timestamp_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(ts=str(NOW + 61))) == "STALE_TIMESTAMP"
+def test_11_timestamp_at_skew_edge_allowed(tmp_path):
+    e = Env(tmp_path); assert e.call(ts=str(NOW - 60))[0] == 200
+def test_12_missing_role_denied(tmp_path):
+    e = Env(tmp_path, roles=("ROLE_VIEWER",)); assert e.reason(e.call()) == "ROLE_DENIED"
+def test_13_unknown_user_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(user="ghost")) == "ROLE_DENIED"
+def test_14_bad_signature_encoding_denied(tmp_path):
+    e = Env(tmp_path); assert e.reason(e.call(sig="a")) == "BAD_SIGNATURE_ENCODING"
+    # Finding: non-alphabet input such as "!!!" is silently discarded by urlsafe_b64decode and
+    # yields b"" -> denied as BAD_SIGNATURE (still fail-closed). Hardening option for Michael:
+    # strict decode with base64.b64decode(..., altchars=b"-_", validate=True).
+    assert e.call(sig="!!!")[0] == 403
+def test_15_wrong_key_signature_denied(tmp_path):
+    e = Env(tmp_path); other = ec.generate_private_key(ec.SECP256R1())
+    s = e.sign("POST", "/x", b'{"a":1}', "n" * 20, str(NOW), key=other)
+    assert e.reason(e.call(sig=s)) == "BAD_SIGNATURE"
+def test_16_tampered_body_denied(tmp_path):
+    e = Env(tmp_path); s = e.sign("POST", "/x", b'{"a":1}', "n" * 20, str(NOW))
+    assert e.reason(e.call(body=b'{"a":2}', sig=s)) == "BAD_SIGNATURE"
+def test_17_signature_bound_to_path(tmp_path):
+    e = Env(tmp_path); s = e.sign("POST", "/x", b'{"a":1}', "n" * 20, str(NOW))
+    assert e.reason(e.call(path="/admin", sig=s)) == "BAD_SIGNATURE"
+def test_18_signature_bound_to_query_string(tmp_path):
+    e = Env(tmp_path); s = e.sign("POST", "/x", b'{"a":1}', "n" * 20, str(NOW))
+    assert e.reason(e.call(qs=b"force=1", sig=s)) == "BAD_SIGNATURE"
+def test_19_signature_bound_to_method(tmp_path):
+    e = Env(tmp_path); s = e.sign("POST", "/x", b'{"a":1}', "n" * 20, str(NOW))
+    assert e.reason(e.call(method="DELETE", sig=s)) == "BAD_SIGNATURE"
+def test_20_replayed_nonce_denied(tmp_path):
+    e = Env(tmp_path); assert e.call()[0] == 200; assert e.reason(e.call()) == "REPLAYED_NONCE"
+def test_21_nonce_expires_after_ttl(tmp_path):
+    ns = NonceStore(ttl=120, clock=Clock()); assert ns.use("u", "n" * 20)
+    assert not ns.use("u", "n" * 20); ns._clock.t += 121; assert ns.use("u", "n" * 20)
+def test_22_body_too_large_returns_413(tmp_path):
+    e = Env(tmp_path); big = b"x" * (MAX_BODY + 1)
+    r = e.call(body=big, sign=False, headers={}); assert r[0] == 413 and e.reason(r) == "BODY_TOO_LARGE"
+def test_23_chunked_body_buffered_and_replayed(tmp_path):
+    e = Env(tmp_path); body = b'{"a":1}'
+    chunks = [{"type": "http.request", "body": body[:3], "more_body": True},
+              {"type": "http.request", "body": body[3:], "more_body": False}]
+    assert e.call(chunks=chunks)[0] == 200 and e.received == [body]
+def test_24_audit_log_hash_chained(tmp_path):
+    import hashlib
+    e = Env(tmp_path); e.call(); e.call(headers={})
+    lines = e.log.read_text().splitlines(); recs = [json.loads(l) for l in lines]
+    assert recs[0]["prev"] == "0" * 64 and recs[0]["result"] == "ALLOW" and recs[1]["result"] == "DENY"
+    assert recs[1]["prev"] == hashlib.sha256(lines[0].encode()).hexdigest()
+def test_25_rejects_non_p256_keys(tmp_path):
+    v = P256CredentialVerifier(); k = ec.generate_private_key(ec.SECP384R1())
+    try: v.register("u", k.public_key(), {REQUIRED_ROLE}); assert False, "should reject P-384"
+    except ValueError: pass

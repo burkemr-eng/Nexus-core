@@ -1,0 +1,117 @@
+# Path in repo: .github/workflows/ci.yml
+# Merged v2.2 — Created Mon, Nov 30, 2026, 6:36 PM CST — Updated Mon, Nov 30, 2026, 11:45 PM CST (Claude)
+# v2.2 changes, approved by Michael:
+#   1) proto job: removed "|| true", so a breaking protobuf change now FAILS the job (was fail-open).
+#      The compat check is skipped only when origin/main has no core.proto yet (first commit).
+#   2) go-keyring: Go pinned to 1.27.4 (the version Task 6 actually passed on).
+#   3) cp21-hygiene: scanner now also covers go/ and .github/.
+# YAML validated in Claude's sandbox. Not yet run on GitHub Actions.
+name: Nexus Core CI Security & Hygiene Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  proto:
+    name: Protobuf Lint & Compatibility (Tasks 1-2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet -r requirements-dev.txt
+      - name: Buf lint & breaking check (fail-closed)
+        run: |
+          set -euo pipefail
+          buf lint proto
+          buf build proto -o /tmp/new.binpb
+          if git rev-parse --verify -q origin/main >/dev/null && \
+             git cat-file -e origin/main:proto/nexus/core/v1/core.proto 2>/dev/null; then
+            buf build ".git#ref=origin/main,subdir=proto" -o /tmp/old.binpb
+            PYTHONPATH=python python3 -m nexus_tools.proto_compat /tmp/old.binpb /tmp/new.binpb
+          else
+            echo "No core.proto on origin/main yet; compatibility check skipped (first commit only)."
+          fi
+
+  policy:
+    name: OPA Entity Firewall Policy (Task 8)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - run: opa test ./policies -v
+
+  python:
+    name: Python Security & Unit Suite (Tasks 1, 2, 5, 7, 8, 10)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet -r requirements-dev.txt
+      - name: Bandit SAST (exclude test assertions)
+        run: bandit -r ./python -ll -x ./python/tests
+      - name: Pytest suite
+        run: PYTHONPATH=python pytest python/tests -q
+
+  go-keyring:
+    name: Go KeyRing Rotation & Race Detector (Task 6)
+    if: ${{ hashFiles('go/keyring/go.mod') != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+      - run: cd go/keyring && go vet ./... && go test -race -v ./...
+
+  rust:
+    name: Rust Provenance Crate (Task 9 - Conditional)
+    if: ${{ hashFiles('rust/Cargo.toml') != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: |
+          cargo check --manifest-path rust/Cargo.toml
+          cargo clippy --manifest-path rust/Cargo.toml -- -D warnings
+          cargo test --manifest-path rust/Cargo.toml
+
+  cp21-hygiene:
+    name: CP-21 Commercial-Entity Leak Gate (Task 10)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    env:
+      CP21_TERMS: ${{ secrets.CP21_TERMS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan repo without echoing restricted terms (fail-closed if secret unset)
+        run: python3 tools/cp21_scan.py proto policies python tools go .github config README.md

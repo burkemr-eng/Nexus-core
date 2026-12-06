@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+# Path in repo: tools/cp21_scan.py
+"""CP-21 commercial-entity hygiene scanner v2.1 (Apache-2.0).
+
+Fixes v2.0 fail-open bug where passing an explicit file path (e.g. README.md or
+staged file paths from pre-commit) yielded zero candidates under Path.rglob("*").
+Exit codes: 0 clean, 1 violations, 2 term list missing/empty (fail-closed).
+Updated: Monday, Nov 30, 2026, 6:36 PM CST
+"""
+import argparse
+import os
+import re
+import sys
+from pathlib import Path
+
+SKIP_DIRS = {".git", "target", "node_modules", "vault", "__pycache__", ".venv"}
+TEXT_EXT = {
+    ".py", ".rs", ".go", ".proto", ".rego", ".ts", ".js", ".md", ".toml",
+    ".yaml", ".yml", ".json", ".txt", ".sh", ".cfg", ".ini", "",
+}
+
+
+def load_terms(path: str) -> list[str]:
+    raw = os.environ.get("CP21_TERMS")
+    if raw is None:
+        p = Path(path)
+        if not p.is_file():
+            print(f"CP-21: term list not found at {p}; failing closed.", file=sys.stderr)
+            sys.exit(2)
+        raw = p.read_text(encoding="utf-8")
+    terms = [t.strip() for t in raw.splitlines() if t.strip() and not t.startswith("#")]
+    if not terms:
+        print("CP-21: term list is empty; failing closed.", file=sys.stderr)
+        sys.exit(2)
+    return terms
+
+
+def to_pattern(term: str) -> re.Pattern[str]:
+    parts = [re.escape(w) for w in re.split(r"[\s\-_.]+", term) if w]
+    return re.compile(r"(?<![A-Za-z0-9])" + r"[\s\-_.]*".join(parts) + r"(?![A-Za-z0-9])", re.I)
+
+
+def scan(paths: list[str], patterns: list[tuple[str, re.Pattern[str]]]) -> list[tuple[str, int, str]]:
+    hits: list[tuple[str, int, str]] = []
+    for base in paths:
+        bp = Path(base)
+        if not bp.exists():
+            continue
+        candidates = [bp] if bp.is_file() else sorted(bp.rglob("*"))
+        for f in candidates:
+            if any(part in SKIP_DIRS for part in f.parts) or not f.is_file():
+                continue
+            if f.suffix not in TEXT_EXT:
+                continue
+            try:
+                text = f.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            for n, line in enumerate(text.splitlines(), 1):
+                for term, pat in patterns:
+                    if pat.search(line):
+                        hits.append((str(f), n, term))
+    return hits
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("paths", nargs="+")
+    ap.add_argument("--terms-file", default="vault/cp21_terms.txt")
+    a = ap.parse_args(argv)
+    patterns = [(t, to_pattern(t)) for t in load_terms(a.terms_file)]
+    hits = scan(a.paths, patterns)
+    for f, n, _ in hits:
+        print(f"CP-21 VIOLATION: {f}:{n} contains a restricted commercial identifier", file=sys.stderr)
+    if hits:
+        print(f"CP-21: {len(hits)} violation(s).", file=sys.stderr)
+        return 1
+    print("CP-21: clean.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

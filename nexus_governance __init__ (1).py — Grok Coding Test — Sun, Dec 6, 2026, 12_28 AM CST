@@ -1,0 +1,12 @@
+"""Nexus governance package initializer. CP-05 gate re-exports."""
+
+from nexus_governance.cp05_gate import (
+    CP05Gate, P256CredentialVerifier, Verifier, NonceStore, AuditLog,
+    action_digest, MUTATING, REQUIRED_ROLE, MAX_SKEW_S, MAX_BODY,
+)
+
+__all__ = [
+    "CP05Gate", "P256CredentialVerifier", "Verifier", "NonceStore",
+    "AuditLog", "action_digest", "MUTATING", "REQUIRED_ROLE",
+    "MAX_SKEW_S", "MAX_BODY",
+]

@@ -1,0 +1,9 @@
+# requirements-dev.txt — repo root of github.com/burkemr-eng/Nexus-core
+# Created: Mon, Nov 30, 2026, 11:50 PM CST by Claude. Used by ci_v2_2.yml (proto + python jobs).
+# Only packages the staged code and tests actually import. httpx and anyio are NOT needed:
+# test_cp05_gate.py drives the ASGI gate with the standard-library asyncio.
+# Lower bounds only. Pin exact versions after the first green CI run, from `pip freeze`.
+pytest>=8.0          # runs python/tests (test_cp21_scan.py, test_cp05_gate.py, Wave 1 suites)
+protobuf>=4.25       # proto_compat.py reads FileDescriptorSet (.binpb)
+cryptography>=42.0   # cp05_gate.py ECDSA P-256; envelope.py AES-256-GCM (tested on 50.0.2)
+bandit>=1.7          # SAST: bandit -r ./python -ll -x ./python/tests
