@@ -1,35 +1,47 @@
 # Nexus Core
 
-Nexus Core (Architecture One) is an open-source foundation for keeping data that
-belongs to different organizations separate, encrypted, and traceable, even when
-it runs on shared infrastructure. Every record is tagged with the entity that owns
-it. Data cannot cross from one entity to another unless a signed, current
-agreement allows that exact flow, and the system refuses by default when anything
-is missing or unclear.
+Nexus Core is an open-source foundation for keeping data that belongs to different
+organizations separate, encrypted, and traceable, even when they share the same
+software and infrastructure. This repository holds its first design, called
+Architecture One.
 
-**Status: early, pre-release.** The core building blocks below are implemented and
-tested. There are no running services or deployments yet.
+## Why this matters
+
+Related organizations often share tools and people. Some are businesses and some
+are nonprofits, and their data has to stay legally separate. Nexus Core is designed
+so that every record is tagged with the organization that owns it, and data cannot
+move from one organization to another unless a current agreement, approved by two
+different reviewers, allows that exact flow. When anything is missing or unclear,
+the answer is "no".
+
+In the code, each organization is called an **entity**, and the schema field that
+marks which entity owns a record is its **namespace**.
+
+**Status: early, pre-release.** The building blocks below are implemented and
+tested. There are no running services or deployments yet, the pieces are not yet
+wired into a live data path, and the code has not been independently audited or
+used in production.
 
 ## What works today
 
 | Area | What it does | Where |
 |---|---|---|
-| Wire contracts | Protobuf schema (`nexus.core.v1`) for owned, encrypted memory records, content provenance (AI disclosure), and event envelopes. Frozen as v1; changes must be additive. | `proto/nexus/core/v1/core.proto` |
-| Schema safety | A backward-compatibility checker that fails on any breaking schema change (deleted or renumbered fields, type changes, reused tags). Runs alongside `buf breaking` in CI. | `python/nexus_tools/proto_compat.py` |
-| Encryption | AES-256-GCM envelope encryption. Each payload gets a fresh key, and the owning entity and record are bound into the ciphertext, so data sealed for one entity cannot be opened as another. | `python/nexus_crypto/envelope.py` |
-| Key service | Wraps and unwraps keys only over TLS 1.3 with mutual certificate authentication. A node can only use keys bound to itself. | `python/nexus_crypto/keyservice.py` |
-| Entity firewall | An Open Policy Agent (Rego) policy that allows same-entity access and blocks every cross-entity flow unless an active, signed, two-party agreement covers that exact action and time window. | `policies/nexus/firewall/` |
-| Policy client | A fail-closed client for the firewall: timeouts, errors, redirects, or malformed answers all mean "deny". | `python/nexus_policy/firewall_client.py` |
-| Reference check | A Python mirror of the Rego policy that runs the same shared test cases, so the policy can be checked where OPA is not installed. | `python/nexus_policy/firewall_ref.py` |
+| Wire contracts | The shared data formats (Protobuf, `nexus.core.v1`) for owned, encrypted records, content provenance (including AI disclosure), and event messages. Frozen as v1: changes may only add, never remove or renumber. | `proto/nexus/core/v1/core.proto` |
+| Schema safety | A backward-compatibility checker that fails on any breaking schema change (deleted or renumbered fields, type changes, reused field numbers). Runs alongside `buf breaking` on pull requests, comparing against `main`. | `python/nexus_tools/proto_compat.py` |
+| Encryption | AES-256-GCM envelope encryption: each payload gets its own fresh key, which is in turn locked by a key held in the key service. The owning entity (namespace), the node ID, and the key ID are bound into the ciphertext as authenticated data, so data sealed for one entity or node cannot be opened as another. | `python/nexus_crypto/envelope.py` |
+| Key service | Locks and unlocks data keys only over TLS 1.3 with mutual certificate authentication. A node, identified by its client certificate, can only lock or unlock data keys for its own node ID; the service builds the authenticated context itself. | `python/nexus_crypto/keyservice.py` |
+| Entity firewall | An Open Policy Agent (Rego) policy. Access within one entity is allowed. Every cross-entity flow is denied unless an active agreement exists that names exactly those two entities, covers that action and time window, is marked fair-market-value verified, and carries sign-offs from a system operator and a compliance reviewer who are two different people. (Sign-offs are recorded entries; they are not yet cryptographically verified.) | `policies/nexus/firewall/` |
+| Policy client | A "fail-closed" client for the firewall: timeouts, errors, redirects, or malformed answers all mean "deny". | `python/nexus_policy/firewall_client.py` |
+| Reference check | A Python mirror of the Rego policy, checked against the same shared test cases, so the decision logic can be tested where OPA is not installed. The Rego policy itself is verified by `opa test`. | `python/nexus_policy/firewall_ref.py` |
 
 ## Tests and CI
 
 Every push to `main` and every pull request runs four jobs (`.github/workflows/ci.yml`):
 
-- **proto**: `buf lint`, plus breaking-change checks on pull requests
+- **proto**: `buf lint`; on pull requests, also `buf breaking` and the compatibility checker
 - **python**: 75 pytest tests, and a `bandit` security scan
-- **policy**: `opa test` on the firewall policy (4 Rego tests over 38 shared cases)
-- **entity-hygiene**: fails the build if any real organization name appears in the repository
+- **policy**: `opa test` on the firewall policy (4 Rego tests, one of which runs all 38 shared cases in `policies/testdata/firewall/data.json`)
+- **entity-hygiene**: fails the build if any name on a private, maintainer-kept blocklist appears in the repository. The blocklist is stored as a CI secret, so this job also fails where that secret is unavailable, such as pull requests from forks.
 
 Run the Python tests locally (Python 3.12):
 

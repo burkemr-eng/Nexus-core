@@ -1,6 +1,6 @@
 """Python reference implementation of policies/nexus/firewall/firewall.rego.
 
-Purpose: OPA isn't available in every environment (e.g. Claude's workspace), so
+Purpose: OPA isn't installed in every environment (e.g. some sandboxes), so
 this mirrors the Rego rule-for-rule, in the same order, and runs the SAME shared
 cases (policies/testdata/firewall/data.json). `opa test` checks the Rego against
 those cases; pytest checks this file against them. Production enforcement is OPA;

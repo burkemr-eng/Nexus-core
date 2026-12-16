@@ -11,3 +11,4 @@ gen/
 
 # Private entity map: real legal names never get committed
 config/entity_map.local.yaml
+*.local.yaml

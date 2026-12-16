@@ -1,7 +1,7 @@
 """Task 8 verification: Entity & Legal Firewall.
 
 1. Shared cases (policies/testdata/firewall/data.json) against the Python
-   reference evaluator. `opa test coding/policies -v` runs the SAME cases
+   reference evaluator. `opa test policies -v` runs the SAME cases
    against firewall.rego.
 2. The fail-closed sidecar against a fake OPA served over real mTLS (Task 5 PKI).
 """
