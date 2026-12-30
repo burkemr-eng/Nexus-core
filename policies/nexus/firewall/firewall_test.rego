@@ -1,4 +1,4 @@
-# Run:  opa test coding/policies -v
+# Run:  opa test policies -v
 # Drives every case in testdata/firewall/data.json (shared with the Python tests).
 
 package nexus.firewall_test
